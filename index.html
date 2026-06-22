@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Crypto Wallet Balance Checker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #0a0a0c; color: #fff; display: flex; justify-content: center; padding: 50px; }
+        .card { background: #15161a; padding: 2rem; border-radius: 20px; width: 400px; text-align: center; border: 1px solid #333; }
+        input { width: 90%; padding: 12px; margin: 15px 0; background: #0d0e12; border: 1px solid #444; color: #00ffcc; border-radius: 8px; }
+        button { background: #00ffcc; color: #000; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; width: 95%; font-weight: bold; }
+        .result-container { margin-top: 20px; opacity: 0; transition: opacity 0.5s ease-in-out; }
+        .show { opacity: 1; }
+        .bal-text { font-size: 24px; color: #00ffcc; font-weight: bold; }
+        select { width: 95%; padding: 10px; margin-bottom: 10px; background: #1c1d22; color: white; border-radius: 5px; border: 1px solid #333; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Wallet Checker</h2>
+    <select id="wallet-select" onchange="document.getElementById('address').value = this.value">
+        <option value="">Select Wallet</option>
+        <option value="0x72b535CfD31c8342a6AeeA26F61d8C83d7805398">Fatima Wallet</option>
+        <option value="0xf614fa081fedabe5ce3c919ddba5480834344229">Yaseen Wallet</option>
+    </select>
+    <input type="text" id="address" placeholder="Enter Address...">
+    <button onclick="getUSDT()">Check Balance</button>
+    
+    <div id="result-container" class="result-container">
+        <div id="balance-display" class="bal-text">---</div>
+    </div>
+</div>
+
+<script>
+    async function getUSDT() {
+        const address = document.getElementById('address').value.trim();
+        const balanceDisplay = document.getElementById('balance-display');
+        const container = document.getElementById('result-container');
+        
+        if (!address) return alert("Barah-e-karam address dakhil karein!");
+
+        balanceDisplay.innerText = "Loading...";
+        container.classList.add('show');
+
+        try {
+            const provider = new ethers.providers.JsonRpcProvider("https://bsc-dataseed.binance.org/");
+            const contract = new ethers.Contract(
+                "0x55d398326f99059ff775485246999027b3197955", 
+                ["function balanceOf(address owner) view returns (uint256)"], 
+                provider
+            );
+
+            const balance = await contract.balanceOf(address);
+            const formattedBalance = ethers.utils.formatUnits(balance, 18);
+            
+            balanceDisplay.innerText = parseFloat(formattedBalance).toFixed(2) + " USDT";
+        } catch (e) {
+            console.error(e);
+            balanceDisplay.innerText = "Error! Connection check karein.";
+        }
+    }
+</script>
+
+</body>
+</html>
